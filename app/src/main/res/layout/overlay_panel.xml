@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/llPanel"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_msi_panel"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="10dp">
+
+        <View
+            android:layout_width="4dp"
+            android:layout_height="20dp"
+            android:background="@color/msi_red"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="VNZ MOUSE PRO"
+            android:textColor="@color/msi_text"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="v1.0"
+            android:textColor="@color/msi_text_secondary"
+            android:textSize="10sp"/>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/msi_border"/>
+
+    <Button
+        android:id="@+id/btnEditor"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_msi_button"
+        android:text="EDITOR DE CONTROLES"
+        android:textColor="@color/msi_text"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textAllCaps="false"/>
+
+    <Button
+        android:id="@+id/btnSensitivity"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_msi_button_outline"
+        android:text="SENSIBILIDADE X/Y"
+        android:textColor="@color/msi_text"
+        android:textSize="12sp"
+        android:textAllCaps="false"/>
+
+    <Button
+        android:id="@+id/btnOpacity"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_msi_button_outline"
+        android:text="OPACIDADE DOS BOTÕES"
+        android:textColor="@color/msi_text"
+        android:textSize="12sp"
+        android:textAllCaps="false"/>
+
+    <Button
+        android:id="@+id/btnAimMode"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_msi_button_outline"
+        android:text="MODO MIRA / CURSOR"
+        android:textColor="@color/msi_text"
+        android:textSize="12sp"
+        android:textAllCaps="false"/>
+
+    <Button
+        android:id="@+id/btnClose"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_msi_button_danger"
+        android:text="FECHAR OVERLAY"
+        android:textColor="@color/msi_text"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textAllCaps="false"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="FASE 1 • BETA"
+        android:textColor="@color/msi_text_secondary"
+        android:textSize="10sp"
+        android:gravity="center"
+        android:letterSpacing="0.2"/>
+</LinearLayout>

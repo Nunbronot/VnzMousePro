@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="msi_black">#0D0D0F</color>
+    <color name="msi_dark">#16161A</color>
+    <color name="msi_border">#2A2A32</color>
+    <color name="msi_red">#E60012</color>
+    <color name="msi_red_neon">#FF1E32</color>
+    <color name="msi_text">#FFFFFF</color>
+    <color name="msi_text_secondary">#9CA3AF</color>
+    <color name="msi_green">#22C55E</color>
+</resources>
