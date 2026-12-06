@@ -24,4 +24,6 @@
     <color name="msi_white_20">#33FFFFFF</color>
     <color name="msi_white_40">#66FFFFFF</color>
     <color name="msi_white_60">#99FFFFFF</color>
+    <color name="msi_dark">#09090C</color>
+    <color name="msi_text_secondary">#A0A0B0</color>
 </resources>
