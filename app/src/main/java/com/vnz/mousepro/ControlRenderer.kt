@@ -85,7 +85,7 @@ class ControlRenderer(ctx: Context, val targetPkg: String) : View(ctx) {
             val r = c.size * resources.displayMetrics.density
             val active = activeDowns.containsKey(c.id)
             paintStroke.alpha = (255 * opacity).toInt()
-            paintFill.alpha = (active) ? (255 * opacity).toInt() : (120 * opacity).toInt()
+            paintFill.alpha = if (active) (255 * opacity).toInt() else (120 * opacity).toInt()
 
             when (c.type) {
                 ControlType.TAP, ControlType.TURBO, ControlType.FIRE,

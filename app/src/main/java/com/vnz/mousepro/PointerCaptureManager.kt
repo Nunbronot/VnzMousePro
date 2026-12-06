@@ -30,7 +30,7 @@ class PointerCaptureManager(private val view: View) {
     fun setMsiCursor() {
         try {
             val d = view.context.getDrawable(R.drawable.ic_cursor_msi)
-            view.pointerIcon = PointerIcon.load(d)
+            view.pointerIcon = PointerIcon.load(context.resources, R.drawable.ic_cursor_msi)
         } catch (_: Throwable) {}
     }
 }
