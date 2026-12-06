@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/overlayPanelRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_msi_panel"
+    android:padding="14dp"
+    android:elevation="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="VNZ HUD"
+            android:textColor="@color/msi_red"
+            android:textStyle="bold"
+            android:textSize="13sp"
+            android:letterSpacing="0.15"/>
+        <TextView
+            android:id="@+id/hudClose"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="&#x2715;"
+            android:textColor="@color/msi_red"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/hudStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingTop="6dp"
+        android:text="[CURSOR FREE]"
+        android:textColor="@color/msi_text_dim"
+        android:textSize="10sp"
+        android:fontFamily="monospace"/>
+
+    <TextView
+        android:id="@+id/hudMasterKey"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingTop="6dp"
+        android:text="Master Key: 0"
+        android:textColor="@color/msi_text"
+        android:textSize="11sp"/>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="#2A2A33"/>
+
+    <TextView
+        android:id="@+id/hudMeterFps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="FPS: --"
+        android:textColor="@color/msi_green"
+        android:textSize="10sp"
+        android:fontFamily="monospace"/>
+
+    <TextView
+        android:id="@+id/hudMeterLatency"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Latency: -- ms"
+        android:textColor="@color/msi_green"
+        android:textSize="10sp"
+        android:fontFamily="monospace"/>
+
+    <TextView
+        android:id="@+id/hudMeterHz"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Polling: -- Hz"
+        android:textColor="@color/msi_green"
+        android:textSize="10sp"
+        android:fontFamily="monospace"/>
+
+    <TextView
+        android:id="@+id/hudMeterRam"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="RAM: -- MB"
+        android:textColor="@color/msi_yellow"
+        android:textSize="10sp"
+        android:fontFamily="monospace"/>
+
+    <TextView
+        android:id="@+id/hudInjectorState"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingTop="6dp"
+        android:text="Injector: idle"
+        android:textColor="@color/msi_text_dim"
+        android:textSize="9sp"
+        android:fontFamily="monospace"/>
+</LinearLayout>

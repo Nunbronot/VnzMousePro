@@ -90,6 +90,7 @@ class MainActivity : Activity() {
         refreshProfileUi()
         refreshShizukuUi()
         buildCarousel()
+        startOverlayService()
         startChoreographerTick()
 
         if (!prefs.wizardDone) handler.postDelayed({ showWizard() }, 350)
@@ -104,6 +105,37 @@ class MainActivity : Activity() {
         }
         if (keyCode == KeyEvent.KEYCODE_ESCAPE) { finish(); return true }
         return super.onKeyDown(keyCode, event)
+    }
+
+    // ---------- overlay service ----------
+    private fun startOverlayService() {
+        if (!android.provider.Settings.canDrawOverlays(this)) return
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(Intent(this, OverlayService::class.java))
+            } else {
+                startService(Intent(this, OverlayService::class.java))
+            }
+        } catch (_: Throwable) {}
+    }
+
+    private fun requestOverlayPermission() {
+        try {
+            startActivity(Intent(
+                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:$packageName")
+            ))
+        } catch (_: Throwable) {
+            Toast.makeText(this, "Abra manualmente: Config > Apps > Overlays", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun requestAccessibilitySetup() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: Throwable) {
+            Toast.makeText(this, "Abra manualmente: Config > Acessibilidade", Toast.LENGTH_LONG).show()
+        }
     }
 
     // ---------- fullscreen ----------
@@ -373,42 +405,296 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { fillViewport = true }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, dp(12))
+            setPadding(0, 0, 0, dp(24))
         }
         box.addView(txt("CONTROLS & MACROS", 14f, Color.parseColor("#F5F5F7"), true))
-        box.addView(txt("Editor pro será habilitado na etapa 2 (vnz_emu_2).", 10f, Color.parseColor("#9A9AA2")))
+        box.addView(txt("Editor pro (Ctrl+Shift+A) \u00B7 Master Key (padr\u00E3o 0) para HUD",
+            10f, Color.parseColor("#9A9AA2")))
 
-        val items = listOf(
-            "Ponto de Toque" to "Tap \u00B7 humanizado gaussiano",
-            "Toque Repetido (Turbo)" to "CPS + intervalo",
-            "D-Pad WASD" to "8-dir / 360\u00B0 \u00B7 Ramp-Up 15ms",
-            "Mirar / Pan 360\u00B0" to "Y-Boost + curva J",
-            "Disparo (Fire)" to "Esquerdo / Direito",
-            "Swipe A \u2192 B" to "Ease-In-Out",
-            "Quick-Scope AWM" to "1-tap ADS",
-            "Gelo 360\u00B0" to "Drag circular",
-            "Troca R\u00E1pida Q" to "Weapon swap",
-            "Grid Looter" to "Auto-loot"
+        // ---- TOOLS ----
+        box.addView(sectionTitle("TOOLS \u00B7 Editor Pro"))
+        val toolsGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val toolTypes = listOf(
+            ToolType.TAP to "Tap \u00B7 humanizado",
+            ToolType.TURBO to "Turbo \u00B7 CPS",
+            ToolType.DPAD to "D-Pad WASD \u00B7 8-dir",
+            ToolType.AIM_PAN to "Mirar/Pan 360\u00B0",
+            ToolType.FIRE_L to "Fire L",
+            ToolType.FIRE_R to "Fire R",
+            ToolType.FREE_LOOK to "Free Look",
+            ToolType.SWIPE to "Swipe A\u2192B",
+            ToolType.QUICK_SCOPE to "Quick-Scope AWM",
+            ToolType.GELO_360 to "Gelo 360\u00B0",
+            ToolType.TROCA_Q to "Troca Q",
+            ToolType.GRID_LOOTER to "Grid Looter",
+            ToolType.GIRO_180 to "Giro 180\u00B0",
+            ToolType.ZOOM_PINCA to "Zoom Pin\u00E7a",
+            ToolType.DOUBLE_TAP to "Double Tap",
+            ToolType.TOGGLE_HOLD to "Toggle Hold",
+            ToolType.SCRIPT_MACRO to "Script/Macro"
         )
-        for ((t, s) in items) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_msi_panel)
-                setPadding(dp(12), dp(10), dp(12), dp(10))
+        // duas colunas via LinearLayout (sem GridLayout.LayoutParams)
+        val rows = (toolTypes.size + 1) / 2
+        for (r in 0 until rows) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            for (c in 0..1) {
+                val idx = r * 2 + c
+                if (idx >= toolTypes.size) { row.addView(View(this),
+                    LinearLayout.LayoutParams(0, 1, 1f)); continue }
+                val (tt, desc) = toolTypes[idx]
+                val cell = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundResource(R.drawable.bg_msi_panel)
+                    setPadding(dp(10), dp(8), dp(10), dp(8))
+                }
+                cell.addView(txt(tt.label, 11f, Color.parseColor("#F5F5F7"), true))
+                cell.addView(txt(desc, 9f, Color.parseColor("#9A9AA2")))
+                cell.setOnClickListener {
+                    OverlayService.running.let {
+                        try {
+                            val svcIntent = Intent(this, OverlayService::class.java)
+                            svcIntent.action = OverlayService.ACTION_TOGGLE_HUD
+                            startService(svcIntent)
+                        } catch (_: Throwable) {}
+                    }
+                    addToolViaService(tt)
+                }
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                lp.marginEnd = dp(6); lp.bottomMargin = dp(6)
+                row.addView(cell, lp)
             }
-            row.addView(txt(t, 12f, Color.parseColor("#F5F5F7"), true))
-            row.addView(txt(s, 9f, Color.parseColor("#9A9AA2")))
-            val lp = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            lp.bottomMargin = dp(6)
-            box.addView(row, lp)
+            toolsGrid.addView(row)
         }
+        box.addView(toolsGrid)
+        val openEditorBtn = btn("Abrir Editor Pro", R.drawable.bg_msi_button_red, Color.WHITE) {
+            openEditorDirect()
+        }
+        box.addView(openEditorBtn, LinearLayout.LayoutParams(dp(220), dp(46)))
+
+        // ---- AIM ASSIST ----
+        box.addView(sectionTitle("AIM ASSIST \u00B7 Bal\u00EDstica"))
+        box.addView(sliderRow("Sens X", prefs.aimSensitivityX, 0.05f, 5f, 0.05f) {
+            prefs.aimSensitivityX = it
+        })
+        box.addView(sliderRow("Sens Y", prefs.aimSensitivityY, 0.05f, 5f, 0.05f) {
+            prefs.aimSensitivityY = it
+        })
+        box.addView(sliderRow("Y-Boost (curva J)", prefs.aimYBoost, 0.5f, 3f, 0.05f) {
+            prefs.aimYBoost = it
+        })
+        box.addView(toggleRow("Curva J ativa", prefs.aimJCurve) { prefs.aimJCurve = it })
+        box.addView(toggleRow("Raw Input 1:1 (desliga = Curva Windows)", prefs.aimRawInput) {
+            prefs.aimRawInput = it
+        })
+        box.addView(sliderRow("Zona Morta", prefs.aimDeadZone, 0f, 20f, 0.5f) {
+            prefs.aimDeadZone = it
+        })
+        box.addView(sliderRow("Flick Cap", prefs.aimFlickCap, 0f, 200f, 5f) {
+            prefs.aimFlickCap = it
+        })
+        box.addView(sliderRow("ADS/Scope Mul", prefs.aimAdsMul, 0.1f, 1.5f, 0.05f) {
+            prefs.aimAdsMul = it
+        })
+        box.addView(sliderRow("eDPI", prefs.aimEdpi.toFloat(), 400f, 3200f, 50f) {
+            prefs.aimEdpi = it.toInt()
+        })
+        box.addView(txt("Atalhos r\u00E1pidos de sensibilidade: F2 Rush  \u00B7  F3 AR  \u00B7  F4 AWM",
+            9f, Color.parseColor("#9A9AA2")).apply { setPadding(0, dp(6), 0, 0) })
+        val presetsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("Rush (F2)" to 0.8f, "AR (F3)" to 1.0f, "AWM (F4)" to 0.6f).forEach { (lbl, mul) ->
+            val b = btn(lbl, R.drawable.bg_msi_button_outline, Color.parseColor("#F5F5F7")) {
+                prefs.aimSensitivityX = mul
+                prefs.aimSensitivityY = mul
+                Toast.makeText(this, "Preset $lbl aplicado", Toast.LENGTH_SHORT).show()
+            }
+            val lp = LinearLayout.LayoutParams(0, dp(40), 1f); lp.marginEnd = dp(6)
+            presetsRow.addView(b, lp)
+        }
+        box.addView(presetsRow)
+        val calBtn = btn("Calibrar 360\u00B0 (1 clique)", R.drawable.bg_msi_button_outline,
+            Color.parseColor("#F5F5F7")) {
+            EngineState.aimEngine.calibrate360(640f)
+            prefs.aimSensitivityX = EngineState.aimEngine.sensitivityX
+            Toast.makeText(this, "Calibrado: ${String.format("%.2f", prefs.aimSensitivityX)}",
+                Toast.LENGTH_SHORT).show()
+        }
+        box.addView(calBtn, LinearLayout.LayoutParams(dp(240), dp(42)))
+        box.addView(txt("Tweaks: ${prefs.aimTweaks}   \u00B7   eDPI: ${prefs.aimEdpi}",
+            10f, Color.parseColor("#E60012")).apply { setPadding(0, dp(8), 0, 0) })
+
+        // ---- WASD PRO ----
+        box.addView(sectionTitle("WASD PRO \u00B7 Movimenta\u00E7\u00E3o"))
+        box.addView(sliderRow("Ramp-Up (ms)", prefs.wasdRampUpMs.toFloat(), 0f, 60f, 1f) {
+            prefs.wasdRampUpMs = it.toLong()
+        })
+        box.addView(sliderRow("Desacel. (ms)", prefs.wasdDecelMs.toFloat(), 0f, 60f, 1f) {
+            prefs.wasdDecelMs = it.toLong()
+        })
+        box.addView(sliderRow("Sprint Mul (Shift)", prefs.wasdSprintMul, 1f, 3f, 0.05f) {
+            prefs.wasdSprintMul = it
+        })
+        box.addView(sliderRow("Slow Walk Mul", prefs.wasdSlowWalkMul, 0.1f, 1f, 0.05f) {
+            prefs.wasdSlowWalkMul = it
+        })
+        box.addView(toggleRow("Shift Sprint", prefs.wasdShiftSprint) { prefs.wasdShiftSprint = it })
+        box.addView(toggleRow("SOCD = 'Last Key' (desliga = prioridade Up)", prefs.wasdSocdPriority == "last") {
+            prefs.wasdSocdPriority = if (it) "last" else "up"
+        })
+
+        // ---- MACRO RECORDER ----
+        box.addView(sectionTitle("MACRO RECORDER"))
+        val recRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val btnRec = btn("\u25CF REC", R.drawable.bg_msi_button_red, Color.WHITE) {
+            if (EngineState.macroRecorder.recording) {
+                val m = EngineState.macroRecorder.stopRecording()
+                if (m != null) {
+                    Toast.makeText(this, "Macro salva: ${m.actions.size} a\u00E7\u00F5es",
+                        Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                EngineState.macroRecorder.startRecording()
+                Toast.makeText(this, "Gravando...", Toast.LENGTH_SHORT).show()
+            }
+        }
+        recRow.addView(btnRec, LinearLayout.LayoutParams(0, dp(44), 1f))
+        val btnStop = btn("STOP", R.drawable.bg_msi_button_outline, Color.parseColor("#F5F5F7")) {
+            EngineState.macroRecorder.stop()
+        }
+        val lpStop = LinearLayout.LayoutParams(0, dp(44), 1f); lpStop.marginStart = dp(6)
+        recRow.addView(btnStop, lpStop)
+        val btnPlay = btn("\u25B6 PLAY", R.drawable.bg_msi_button_outline, Color.parseColor("#F5F5F7")) {
+            val m = EngineState.macroRecorder.lastMacro ?: return@btn
+            val inj = EngineState.injector ?: return@btn
+            EngineState.macroRecorder.play(m, inj) { }
+        }
+        val lpPlay = LinearLayout.LayoutParams(0, dp(44), 1f); lpPlay.marginStart = dp(6)
+        recRow.addView(btnPlay, lpPlay)
+        box.addView(recRow)
+        box.addView(sliderRow("Loop N (0=infinito)", prefs.macroLoopCount.toFloat(), 0f, 20f, 1f) {
+            prefs.macroLoopCount = if (it <= 0f) -1 else it.toInt()
+        })
+        box.addView(sliderRow("Velocidade (0.5x - 2x)", prefs.macroSpeedMul, 0.5f, 2f, 0.05f) {
+            prefs.macroSpeedMul = it
+        })
+        box.addView(sliderRow("Vari\u00E2ncia \u00B1ms", prefs.macroVarianceMs.toFloat(), 0f, 200f, 1f) {
+            prefs.macroVarianceMs = it.toLong()
+        })
+        val ioTools = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val btnExp = btn("Exportar B64", R.drawable.bg_msi_button_outline, Color.parseColor("#F5F5F7")) {
+            val m = EngineState.macroRecorder.lastMacro ?: return@btn
+            val b64 = EngineState.macroRecorder.exportBase64(m)
+            try {
+                val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("macro_b64", b64))
+                Toast.makeText(this, "B64 copiado para clipboard", Toast.LENGTH_SHORT).show()
+            } catch (_: Throwable) {}
+        }
+        ioTools.addView(btnExp, LinearLayout.LayoutParams(0, dp(42), 1f))
+        val btnImp = btn("Importar B64", R.drawable.bg_msi_button_outline, Color.parseColor("#F5F5F7")) {
+            try {
+                val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val text = cm.primaryClip?.getItemAt(0)?.text?.toString() ?: return@btn
+                val m = EngineState.macroRecorder.importBase64(text)
+                if (m != null) {
+                    EngineState.macroRecorder.lastMacro = m
+                    Toast.makeText(this, "Importado: ${m.actions.size} a\u00E7\u00F5es",
+                        Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(this, "B64 inv\u00E1lido", Toast.LENGTH_SHORT).show()
+            } catch (_: Throwable) {}
+        }
+        val lpImp = LinearLayout.LayoutParams(0, dp(42), 1f); lpImp.marginStart = dp(6)
+        ioTools.addView(btnImp, lpImp)
+        box.addView(ioTools)
+
+        // ---- EDITOR SETTINGS ----
+        box.addView(sectionTitle("EDITOR SETTINGS"))
+        box.addView(toggleRow("Snap-to-grid", prefs.snapToGrid) { prefs.snapToGrid = it })
+        box.addView(sliderRow("Tamanho do grid (px)", prefs.snapGridSize.toFloat(), 4f, 60f, 1f) {
+            prefs.snapGridSize = it.toInt()
+        })
+        box.addView(toggleRow("Lock Layout", prefs.lockLayout) { prefs.lockLayout = it })
+        box.addView(sliderRow("Raio de humaniza\u00E7\u00E3o (px)", prefs.humanizationRadius.toFloat(), 10f, 200f, 1f) {
+            prefs.humanizationRadius = it.toInt()
+        })
+
         scroll.addView(box)
         return scroll
     }
 
-    // ---------- ENGINE TAB ----------
+    private fun addToolViaService(t: ToolType) {
+        try {
+            val svc = Intent(this, OverlayService::class.java)
+            svc.action = OverlayService.ACTION_TOGGLE_HUD
+            val overlay = EngineState.editorOverlay
+            if (overlay != null) overlay.addTool(t)
+            else {
+                openEditorDirect()
+                handler.postDelayed({ EngineState.editorOverlay?.addTool(t) }, 400)
+            }
+        } catch (_: Throwable) {}
+    }
+
+    private fun openEditorDirect() {
+        try {
+            if (!OverlayService.running) {
+                startOverlayService()
+                handler.postDelayed({
+                    val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
+                    EngineState.editorOverlay?.attach(wm)
+                    EngineState.editorMode = true
+                }, 600)
+            } else {
+                val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
+                EngineState.editorOverlay?.attach(wm)
+                EngineState.editorMode = true
+            }
+        } catch (t: Throwable) {
+            Toast.makeText(this, "Erro: ${t.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun sliderRow(
+        label: String, current: Float, min: Float, max: Float, step: Float,
+        onChange: (Float) -> Unit
+    ): View {
+        val wrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_msi_panel)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(txt(label, 11f, Color.parseColor("#F5F5F7")),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val tv = txt(fmt(current), 11f, Color.parseColor("#E60012"), true)
+        header.addView(tv)
+        wrap.addView(header)
+        val sb = android.widget.SeekBar(this).apply {
+            this.max = ((max - min) / step).toInt().coerceAtLeast(1)
+            progress = ((current - min) / step).toInt().coerceIn(0, this.max)
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
+                    val v = min + p * step
+                    tv.text = fmt(v)
+                    if (fromUser) onChange(v)
+                }
+                override fun onStartTrackingTouch(s: android.widget.SeekBar?) { }
+                override fun onStopTrackingTouch(s: android.widget.SeekBar?) { }
+            })
+        }
+        wrap.addView(sb)
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.bottomMargin = dp(6)
+        wrap.layoutParams = lp
+        return wrap
+    }
+
+    private fun fmt(v: Float): String =
+        if (v == v.toInt().toFloat()) v.toInt().toString()
+        else String.format(Locale.getDefault(), "%.2f", v)
+
     private fun buildEngineTab(): View {
         val scroll = ScrollView(this).apply { fillViewport = true }
         val box = LinearLayout(this).apply {

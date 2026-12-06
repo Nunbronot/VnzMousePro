@@ -11,4 +11,6 @@
     <string name="shizuku_active">Shizuku: Active ✅</string>
     <string name="shizuku_off">Shizuku: Not Running ❌</string>
     <string name="shizuku_activate">Shizuku: Activate ⚠</string>
+
+    <string name="accessibility_service_description">Intercepta teclas globais (master key 0) para abrir/fechar o HUD do VnzMousePro sem overlay visível durante a partida.</string>
 </resources>
