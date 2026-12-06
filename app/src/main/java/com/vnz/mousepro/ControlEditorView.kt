@@ -167,7 +167,7 @@ class ControlEditorView(ctx: Context, private val renderer: ControlRenderer) : F
         val ry = (rawY - loc[1]) / renderer.height
         if (rx < 0f || rx > 1f || ry < 0f || ry > 1f) return
         val c = ControlDef(type = type, x = rx, y = ry, label = "")
-        renderer.getControls().add(c)
+        renderer.fetchControls().add(c)
         renderer.invalidate()
         showCaptureKeyDialog(c)
     }
@@ -195,7 +195,7 @@ class ControlEditorView(ctx: Context, private val renderer: ControlRenderer) : F
             text = "Excluir componente"; setTextColor(Color.WHITE)
             background = GradientDrawable().apply { setColor(Color.parseColor("#8A0010")); cornerRadius = dp(10).toFloat() }
             setOnClickListener {
-                renderer.getControls().removeAll { it.id == c.id }
+                renderer.fetchControls().removeAll { it.id == c.id }
                 renderer.invalidate(); dlg.dismiss()
             }
         }
