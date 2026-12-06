@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VnzMousePro</string>
+    <string name="boot_title">VNZ MOUSE PRO</string>
+    <string name="boot_subtitle">MSI APP PLAYER EDITION</string>
+    <string name="btn_start_game">START GAME</string>
+    <string name="btn_add_game">+ Add Game</string>
+    <string name="tab_start">Start Game</string>
+    <string name="tab_controls">Controls &amp; Macros</string>
+    <string name="tab_engine">Engine Settings</string>
+    <string name="shizuku_active">Shizuku: Active ✅</string>
+    <string name="shizuku_off">Shizuku: Not Running ❌</string>
+    <string name="shizuku_activate">Shizuku: Activate ⚠</string>
+</resources>

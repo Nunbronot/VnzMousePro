@@ -1,2 +1,4 @@
-# Vnz Mouse Pro Stage 1 — nenhuma regra especial necessária
--dontwarn org.jetbrains.annotations.**
+
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
+-keepclassmembers class com.vnzmouse.pro.** { *; }

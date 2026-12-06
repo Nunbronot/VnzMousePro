@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="msi_bg">#09090C</color>
+    <color name="msi_panel">#141419</color>
+    <color name="msi_red">#E60012</color>
+    <color name="msi_red_dark">#B3000E</color>
+    <color name="msi_text">#F5F5F7</color>
+    <color name="msi_text_dim">#9A9AA2</color>
+    <color name="msi_green">#22C55E</color>
+    <color name="msi_yellow">#EAB308</color>
+    <color name="msi_white">#FFFFFF</color>
+    <color name="msi_black">#000000</color>
+</resources>
