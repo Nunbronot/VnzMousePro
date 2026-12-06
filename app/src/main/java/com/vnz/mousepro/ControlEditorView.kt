@@ -81,7 +81,7 @@ class ControlEditorView(ctx: Context, private val renderer: ControlRenderer) : F
                         setColor(Color.parseColor("#141419")); cornerRadius = dp(10).toFloat()
                         setStroke(1, Color.parseColor("#252530"))
                     }
-                    layoutParams = LinearLayout.LayoutParams(0, dp(70), 1f).apply {
+                    layoutParams = LinearLayout.LinearLayout.LayoutParams(0, dp(70), 1f).apply {
                         marginEnd = dp(4); marginBottom = dp(4)
                     }
                     isClickable = true
