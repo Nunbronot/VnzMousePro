@@ -343,6 +343,6 @@ class ControlRenderer(ctx: Context, val targetPkg: String) : View(ctx) {
 
     private fun toScreen(c: ControlDef): Pair<Float, Float> = Pair(c.x * width, c.y * height)
 
-    fun getControls(): MutableList<ControlDef> = controls
+    fun fetchControls(): MutableList<ControlDef> = controls
     fun save() = PrefsHelper.saveProfileBundle(targetPkg, bundle)
 }
