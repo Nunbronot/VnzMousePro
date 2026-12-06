@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MSI App Player palette -->
+    <color name="msi_bg">#09090C</color>
+    <color name="msi_bg_soft">#0F0F14</color>
+    <color name="msi_card">#141419</color>
+    <color name="msi_card_2">#1A1A22</color>
+    <color name="msi_border">#252530</color>
+    <color name="msi_border_soft">#1E1E28</color>
+    <color name="msi_red">#E60012</color>
+    <color name="msi_red_neon">#FF1E32</color>
+    <color name="msi_red_dim">#8A0010</color>
+    <color name="msi_green">#00E676</color>
+    <color name="msi_gray">#6B6B78</color>
+    <color name="msi_text">#FFFFFF</color>
+    <color name="msi_text_dim">#A0A0B0</color>
+    <color name="msi_transparent">#00000000</color>
+    <color name="msi_grad_end">#D909090C</color>
+    <color name="msi_dock_bg">#E6111115</color>
+    <color name="msi_dock_icon">#F0F0F5</color>
+    <color name="msi_grid_dot">#28282F</color>
+    <color name="msi_toast_bg">#CC0F0F14</color>
+    <color name="msi_white_10">#1AFFFFFF</color>
+    <color name="msi_white_20">#33FFFFFF</color>
+    <color name="msi_white_40">#66FFFFFF</color>
+    <color name="msi_white_60">#99FFFFFF</color>
+</resources>

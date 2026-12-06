@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vnz Mouse Pro</string>
+    <string name="vnz_app_title">Vnz Mouse Pro</string>
+    <string name="vnz_by">By Vnz</string>
+    <string name="vnz_add_game">+ Add Game</string>
+    <string name="vnz_start_game">Start Game</string>
+    <string name="vnz_tab_start">Start Game</string>
+    <string name="vnz_tab_controls">Controls &amp; Macros</string>
+    <string name="vnz_tab_engine">Engine Settings</string>
+    <string name="vnz_not_connected">Not connected</string>
+    <string name="vnz_mouse_connected">Mouse Connected</string>
+    <string name="vnz_keyboard_connected">Keyboard Connected</string>
+    <string name="vnz_activate">Activate</string>
+    <string name="vnz_active">Active</string>
+    <string name="vnz_empty_library">Nenhum jogo na estante.\nToque em + Add Game.</string>
+    <string name="vnz_dialog_title">Adicionar Jogo</string>
+    <string name="vnz_search_hint">Pesquisar jogo instalado...</string>
+    <string name="vnz_add">ADD</string>
+    <string name="vnz_remove">REMOVE</string>
+    <string name="vnz_splash_status1">Iniciando Engine MSI...</string>
+    <string name="vnz_splash_status2">Conectando Shizuku Bridge...</string>
+    <string name="vnz_splash_status3">Carregando Mapeamento...</string>
+    <string name="vnz_splash_status4">Pronto.</string>
+</resources>
